@@ -56,7 +56,8 @@ Each volume is recoloured every frame to show its current interaction state rela
 
 Labels show the live floor distance to the object.
 
-## Fixes- When pressing the start with a clean slate button the achievements will also be reset if this mod is enabled.
+## Fixes
+- When pressing the start with a clean slate button the achievements will also be reset if this mod is enabled.
 - When toggling `skipdialogue` the mod will remember the state of this toggle. Meaning when you restart the game you will keep this toggle in the state that you had before you quit the game.
 
 ### Softlocks
