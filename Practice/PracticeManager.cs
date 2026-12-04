@@ -2,6 +2,7 @@
 using SpeedrunMod.Practice.Chapters;
 using SpeedrunMod.Practice.Minigames;
 using SpeedrunMod.Utils;
+using SpeedrunMod.Practice.TheBasement;
 using UnityEngine.SceneManagement;
 
 namespace SpeedrunMod.Practice;
@@ -62,6 +63,15 @@ public static class PracticeManager
                 ChapterSelector.Load(ChapterKey.StartOfTheGame, MinigameKey.TamagotchiFull);
                 return;
 
+            case ChapterKey.TheBasement when minigame != null && minigame.Key == MinigameKey.FullTheBasement:
+                FullTheBasement.QueueLoad();
+                break;
+
+            case ChapterKey.BeyondTheWorld or ChapterKey.Cappie when oldMinigame != null && oldMinigame.Key == MinigameKey.FullTheBasement:
+                // A full reload clears the player state before looping the basement.
+                ChapterSelector.Load(ChapterKey.TheBasement, MinigameKey.FullTheBasement);
+                return;
+
             case ChapterKey.ChibiMita when minigame != null && minigame.Key == MinigameKey.MakeMannequin:
                 MannequinMinigame.QueueLoad();
                 break;
@@ -99,6 +109,9 @@ public static class PracticeManager
                 break;
             case MinigameKey.TamagotchiFull:
                 TamagotchiFullMinigame.Update();
+                break;
+            case MinigameKey.FullTheBasement:
+                FullTheBasement.Update();
                 break;
             case MinigameKey.MakeMannequin:
                 MannequinMinigame.Update();
