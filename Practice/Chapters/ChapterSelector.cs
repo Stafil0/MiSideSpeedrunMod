@@ -9,6 +9,7 @@ public static class ChapterSelector
 {
     private static ChapterKey _queuedChapterId = ChapterKey.None;
     private static MinigameKey _queuedMinigameId = MinigameKey.None;
+    private static (GameChapter Chapter, ChapterMinigame Minigame)? _pendingPractice;
 
     internal static bool IsQueued => _queuedChapterId != ChapterKey.None;
 
@@ -24,6 +25,15 @@ public static class ChapterSelector
 
     private static void OnSceneLoad(Scene scene, LoadSceneMode mode)
     {
+        // Dispatch may run inside SceneMenu's callback, before practice is cleared.
+        // Apply the selection only at its destination, before practice resolves it.
+        if (_pendingPractice is { } pending &&
+            scene.name == ChapterResolver.ResolveScene(pending.Chapter, pending.Minigame))
+        {
+            _pendingPractice = null;
+            PracticeManager.OnChapterLoad(pending.Chapter, pending.Minigame);
+        }
+
         if (!IsQueued)
         {
             CurrentChapter = ChapterResolver.ResolveChapter(scene.name);
@@ -68,6 +78,7 @@ public static class ChapterSelector
         
         _queuedChapterId = ChapterKey.None;
         _queuedMinigameId = MinigameKey.None;
+        _pendingPractice = null;
     }
 
     internal static void Load(string scene, bool fullReload = false)
@@ -166,7 +177,7 @@ public static class ChapterSelector
 
         CurrentChapter = chapter;
         CurrentMinigame = minigame;
-        PracticeManager.OnChapterLoad(chapter, minigame);
+        _pendingPractice = (chapter, minigame);
 
         GlobalGame.LoadingLevel = chapter.SceneName;
         GlobalGame.nameLoadedScene = chapter.SceneName;
